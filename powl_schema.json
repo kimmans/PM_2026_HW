@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "POWL Model",
+  "type": "object",
+  "properties": {
+    "root": { "$ref": "#/definitions/node" }
+  },
+  "required": ["root"],
+  "additionalProperties": false,
+  "definitions": {
+    "node": {
+      "oneOf": [
+        { "$ref": "#/definitions/activity" },
+        { "$ref": "#/definitions/silent" },
+        { "$ref": "#/definitions/xor" },
+        { "$ref": "#/definitions/loop" },
+        { "$ref": "#/definitions/partial_order" }
+      ]
+    },
+    "activity": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "activity" },
+        "label": { "type": "string", "minLength": 1 }
+      },
+      "required": ["type", "label"],
+      "additionalProperties": false
+    },
+    "silent": {
+      "type": "object",
+      "properties": { "type": { "const": "silent" } },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "xor": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "xor" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/node" },
+          "minItems": 2
+        }
+      },
+      "required": ["type", "children"],
+      "additionalProperties": false
+    },
+    "loop": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "loop" },
+        "body": { "$ref": "#/definitions/node" },
+        "redo": { "$ref": "#/definitions/node" }
+      },
+      "required": ["type", "body", "redo"],
+      "additionalProperties": false
+    },
+    "partial_order": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "partial_order" },
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/node" },
+          "minItems": 1
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": ["type", "nodes", "edges"],
+      "additionalProperties": false
+    }
+  }
+}
